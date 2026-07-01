@@ -115,6 +115,77 @@ class ConfigHelperTest extends AbstractSuite
         $this->helper()->value('example.user_role', ['super_user' => true]);
     }
 
+    public function test_values_no_conditions_returns_all_values(): void
+    {
+        $this->assertSame(
+            [
+                'admin' => ['title' => 'Administrator', 'super_user' => true],
+                'maintainer' => ['title' => 'Maintainer', 'super_user' => true],
+                'moderator' => ['title' => 'Moderator'],
+                'user' => ['title' => 'User', 'register_via_form' => true],
+            ],
+            $this->helper()->values('example.user_role')
+        );
+    }
+
+    public function test_values_filters_by_conditions(): void
+    {
+        $this->assertSame(
+            [
+                'admin' => ['title' => 'Administrator', 'super_user' => true],
+                'maintainer' => ['title' => 'Maintainer', 'super_user' => true],
+            ],
+            $this->helper()->values('example.user_role', ['super_user' => true])
+        );
+    }
+
+    public function test_values_returns_sub_path(): void
+    {
+        $this->assertSame(
+            [
+                'admin' => 'Administrator',
+                'maintainer' => 'Maintainer',
+                'moderator' => 'Moderator',
+                'user' => 'User',
+            ],
+            $this->helper()->values('example.user_role', [], 'title')
+        );
+    }
+
+    public function test_values_sub_path_with_conditions(): void
+    {
+        $this->assertSame(
+            ['user' => 'User'],
+            $this->helper()->values('example.user_role', ['register_via_form' => true], 'title')
+        );
+    }
+
+    public function test_values_missing_sub_path_yields_null(): void
+    {
+        $this->assertSame(
+            [
+                'admin' => null,
+                'maintainer' => null,
+                'moderator' => null,
+                'user' => true,
+            ],
+            $this->helper()->values('example.user_role', [], 'register_via_form')
+        );
+    }
+
+    public function test_values_with_callable_conditions(): void
+    {
+        $this->assertSame(
+            ['moderator' => ['title' => 'Moderator']],
+            $this->helper()->values('example.user_role', fn ($item, $key) => $key === 'moderator')
+        );
+    }
+
+    public function test_values_returns_empty_when_none_match(): void
+    {
+        $this->assertSame([], $this->helper()->values('example.user_role', fn () => false));
+    }
+
     public function test_conditions_passes_with_callable(): void
     {
         $this->assertTrue($this->helper()->conditionsPasses(fn ($item, $key) => $key === 'admin', ['anything'], 'admin'));

@@ -127,6 +127,30 @@ class ConfigHelper
     }
 
     /**
+     * Get a values from the keys of the config
+     *
+     * @param string $config
+     * @param array|callable|null $conditions
+     * @param string|null $path
+     * @return mixed
+     */
+    public function values(string $config, array|callable|null $conditions = [], ?string $path = null)
+    {
+        $keys = $this->keys($config, $conditions);
+
+        $result = [];
+        foreach ($keys as $key) {
+            if (isset($path)) {
+                $result[$key] = config("$config.$key.$path");
+            } else {
+                $result[$key] = config("$config.$key");
+            }
+        }
+
+        return $result;
+    }
+
+    /**
      * Get a config with localized titles & filtered keys
      *
      * @param mixed $config
